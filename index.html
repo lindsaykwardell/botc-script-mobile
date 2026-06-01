@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Trouble Brewing – Blood on the Clocktower</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Sorts+Mill+Goudy:ital@0;1&family=Jost:ital,wght@0,400;0,600;1,400&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: oklch(0.11 0.045 285);
+                --surface: oklch(0.16 0.04 285);
+                --surface-hover: oklch(0.2 0.05 285);
+                --border: oklch(0.26 0.04 285);
+                --text: oklch(0.91 0.015 80);
+                --text-muted: oklch(0.63 0.02 285);
+                --gold: oklch(0.73 0.13 72);
+                --gold-dim: oklch(0.55 0.1 72);
+                --focus-ring: oklch(0.62 0.18 285);
+
+                --townsfolk: oklch(0.63 0.14 240);
+                --outsider: oklch(0.67 0.12 188);
+                --minion: oklch(0.66 0.16 52);
+                --demon: oklch(0.58 0.19 25);
+
+                --sp-1: 4px;
+                --sp-2: 8px;
+                --sp-3: 12px;
+                --sp-4: 16px;
+                --sp-6: 24px;
+                --sp-8: 32px;
+                --sp-12: 48px;
+
+                --radius: 8px;
+                --search-indent: 40px;
+                --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+            }
+
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body {
+                background: var(--bg);
+                color: var(--text);
+                font-family: "Jost", system-ui, sans-serif;
+                text-rendering: optimizeLegibility;
+                min-height: 100dvh;
+                padding-bottom: var(--sp-12);
+            }
+
+            /* ── Header ──────────────────────────────────────────────── */
+            header {
+                background: linear-gradient(
+                    175deg,
+                    oklch(0.08 0.07 285) 0%,
+                    var(--bg) 72%
+                );
+                padding: clamp(2rem, 7vw, 4rem) var(--sp-4) var(--sp-8);
+                text-align: center;
+            }
+
+            .eyebrow {
+                font-family: "Sorts Mill Goudy", serif;
+                font-size: 0.68rem;
+                letter-spacing: 0.28em;
+                text-transform: uppercase;
+                color: var(--gold-dim);
+                margin-bottom: var(--sp-2);
+            }
+
+            h1 {
+                font-family: "Cinzel", serif;
+                font-weight: 700;
+                font-size: clamp(2.25rem, 8vw, 3.75rem);
+                color: var(--gold);
+                letter-spacing: 0.05em;
+                line-height: 1.05;
+            }
+
+            .header-sub {
+                font-family: "Sorts Mill Goudy", serif;
+                font-style: italic;
+                font-size: 0.88rem;
+                color: var(--text-muted);
+                margin-top: var(--sp-2);
+            }
+
+            /* ── Sticky search band ───────────────────────────────────── */
+            .sticky-search {
+                position: sticky;
+                top: 0;
+                z-index: 10;
+                background: var(--bg);
+                padding: var(--sp-3) var(--sp-4);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .search-bar {
+                position: relative;
+                max-width: 440px;
+                margin: 0 auto;
+            }
+
+            .search-bar svg {
+                position: absolute;
+                left: var(--sp-3);
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--text-muted);
+                pointer-events: none;
+            }
+
+            #search {
+                width: 100%;
+                min-height: 44px;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: var(--sp-3) var(--sp-3) var(--sp-3)
+                    var(--search-indent);
+                color: var(--text);
+                font-family: "Jost", sans-serif;
+                font-size: 0.9rem;
+                transition:
+                    border-color 0.15s var(--ease-out),
+                    background 0.15s var(--ease-out);
+            }
+
+            #search::placeholder {
+                color: var(--text-muted);
+            }
+
+            #search:focus {
+                outline: none;
+                border-color: var(--focus-ring);
+                background: var(--surface-hover);
+            }
+
+            #search:focus-visible {
+                outline: 2px solid var(--focus-ring);
+                outline-offset: -1px;
+            }
+
+            /* ── Main ────────────────────────────────────────────────── */
+            main {
+                max-width: 860px;
+                margin: 0 auto;
+                padding: var(--sp-8) var(--sp-4) 0;
+            }
+
+            /* ── Section ─────────────────────────────────────────────── */
+            .type-section {
+                margin-bottom: var(--sp-8);
+                animation: fadeSlide 0.3s var(--ease-out) both;
+            }
+
+            .type-section:nth-child(1) {
+                animation-delay: 0.04s;
+            }
+            .type-section:nth-child(2) {
+                animation-delay: 0.1s;
+            }
+            .type-section:nth-child(3) {
+                animation-delay: 0.16s;
+            }
+            .type-section:nth-child(4) {
+                animation-delay: 0.22s;
+            }
+            .type-section.hidden {
+                display: none;
+            }
+
+            @keyframes fadeSlide {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .type-section {
+                    animation: none;
+                }
+            }
+
+            .section-divider {
+                display: flex;
+                align-items: center;
+                gap: var(--sp-3);
+                margin-bottom: var(--sp-3);
+            }
+
+            .section-rule {
+                flex: 1;
+                height: 1px;
+                background: var(--border);
+            }
+
+            .section-name {
+                font-family: "Sorts Mill Goudy", serif;
+                font-size: 0.68rem;
+                font-weight: normal;
+                letter-spacing: 0.24em;
+                text-transform: uppercase;
+                color: var(--section-color, var(--gold));
+                margin: 0;
+            }
+
+            .section-tally {
+                font-family: "Jost", sans-serif;
+                font-size: 0.68rem;
+                font-variant-numeric: tabular-nums;
+                color: var(--text-muted);
+            }
+
+            /* ── Character list ───────────────────────────────────────── */
+            .char-list {
+                display: grid;
+                grid-template-columns: repeat(
+                    auto-fill,
+                    minmax(min(100%, 390px), 1fr)
+                );
+                gap: var(--sp-2);
+            }
+
+            /* ── Character row ────────────────────────────────────────── */
+            .char-row {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                column-gap: var(--sp-3);
+                row-gap: 0;
+                padding: var(--sp-2) var(--sp-3);
+                border-radius: var(--radius);
+                background: color-mix(
+                    in oklch,
+                    var(--row-accent, var(--surface)) 6%,
+                    var(--surface)
+                );
+                border: 1px solid var(--border);
+                cursor: pointer;
+                transition:
+                    background 0.12s var(--ease-out),
+                    opacity 0.1s var(--ease-out);
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .char-row:hover {
+                background: color-mix(
+                    in oklch,
+                    var(--row-accent, var(--surface-hover)) 10%,
+                    var(--surface-hover)
+                );
+            }
+
+            .char-row:active {
+                background: color-mix(
+                    in oklch,
+                    var(--row-accent, var(--surface-hover)) 10%,
+                    var(--surface-hover)
+                );
+                opacity: 0.75;
+            }
+
+            .char-row.hidden {
+                display: none;
+            }
+
+            /* Token */
+            .token {
+                flex-shrink: 0;
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                overflow: hidden;
+                border: 3px solid var(--row-accent, var(--border));
+                background-image: url("img/token-bg.webp");
+                background-size: cover;
+                background-position: center;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .token img {
+                width: 76%;
+                height: 76%;
+                object-fit: contain;
+            }
+
+            .token-fallback {
+                font-family: "Sorts Mill Goudy", serif;
+                font-size: 1.2rem;
+                color: var(--text-muted);
+                line-height: 1;
+            }
+
+            /* Info */
+            .char-info {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .char-name {
+                font-family: "Jost", sans-serif;
+                font-weight: 600;
+                font-size: 1.05rem;
+                color: var(--gold);
+                line-height: 1.25;
+            }
+
+            .char-ability {
+                font-family: "Jost", sans-serif;
+                font-size: 0.9rem;
+                font-style: italic;
+                line-height: 1.6;
+                color: var(--text-muted);
+                margin-top: var(--sp-1);
+            }
+
+            /* ── Expand detail panel ──────────────────────────────────── */
+            .char-detail {
+                flex-basis: 100%;
+                display: grid;
+                grid-template-rows: 0fr;
+                transition: grid-template-rows 0.28s var(--ease-out);
+            }
+
+            .char-detail > div {
+                overflow: hidden;
+            }
+
+            .char-row.expanded .char-detail {
+                grid-template-rows: 1fr;
+            }
+
+            .char-detail-inner {
+                display: flex;
+                align-items: flex-start;
+                gap: var(--sp-4);
+                padding: var(--sp-3) 0 var(--sp-2);
+                margin-top: var(--sp-2);
+                border-top: 1px solid var(--border);
+            }
+
+            .char-detail-token {
+                flex-shrink: 0;
+                width: 88px;
+                height: 88px;
+                border-radius: 50%;
+                overflow: hidden;
+                border: 3px solid var(--row-accent, var(--border));
+                background-image: url("img/token-bg.webp");
+                background-size: cover;
+                background-position: center;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .char-detail-token img {
+                width: 78%;
+                height: 78%;
+                object-fit: contain;
+            }
+
+            .char-detail-meta {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: var(--sp-3);
+                padding-top: var(--sp-1);
+            }
+
+            .char-meta-label {
+                font-family: "Sorts Mill Goudy", serif;
+                font-size: 0.62rem;
+                letter-spacing: 0.18em;
+                text-transform: uppercase;
+                color: var(--text-muted);
+                margin-bottom: var(--sp-1);
+            }
+
+            .night-pips {
+                display: flex;
+                gap: var(--sp-2);
+                flex-wrap: wrap;
+            }
+
+            .night-pip {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                font-family: "Jost", sans-serif;
+                font-size: 0.72rem;
+                color: var(--text-muted);
+                padding: 3px var(--sp-2);
+                border-radius: 4px;
+                border: 1px solid var(--border);
+                opacity: 0.45;
+            }
+
+            .night-pip.active {
+                color: var(--row-accent, var(--gold));
+                border-color: color-mix(in oklch, var(--row-accent, var(--gold)) 45%, transparent);
+                background: color-mix(in oklch, var(--row-accent, var(--gold)) 10%, transparent);
+                opacity: 1;
+            }
+
+            .night-pip svg {
+                width: 10px;
+                height: 10px;
+                flex-shrink: 0;
+            }
+
+            .reminder-chips {
+                display: flex;
+                flex-wrap: wrap;
+                gap: var(--sp-1);
+            }
+
+            .reminder-chip {
+                font-family: "Jost", sans-serif;
+                font-size: 0.7rem;
+                color: var(--text-muted);
+                background: var(--surface-hover);
+                border: 1px solid var(--border);
+                border-radius: 4px;
+                padding: 2px var(--sp-2);
+            }
+
+            .char-no-reminders {
+                font-family: "Jost", sans-serif;
+                font-size: 0.72rem;
+                font-style: italic;
+                color: var(--text-muted);
+                opacity: 0.6;
+            }
+
+            /* ── Type color wiring ────────────────────────────────────── */
+            [data-type="Townsfolk"] {
+                --row-accent: var(--townsfolk);
+            }
+            [data-type="Outsider"] {
+                --row-accent: var(--outsider);
+            }
+            [data-type="Minion"] {
+                --row-accent: var(--minion);
+            }
+            [data-type="Demon"] {
+                --row-accent: var(--demon);
+            }
+
+            .type-section[data-type="Townsfolk"] {
+                --section-color: var(--townsfolk);
+            }
+            .type-section[data-type="Outsider"] {
+                --section-color: var(--outsider);
+            }
+            .type-section[data-type="Minion"] {
+                --section-color: var(--minion);
+            }
+            .type-section[data-type="Demon"] {
+                --section-color: var(--demon);
+            }
+
+            /* ── Empty state ──────────────────────────────────────────── */
+            #no-results {
+                display: none;
+                text-align: center;
+                padding: var(--sp-12) var(--sp-4);
+                font-family: "Sorts Mill Goudy", serif;
+                font-style: italic;
+                color: var(--text-muted);
+                font-size: 1rem;
+            }
+
+            .clear-btn {
+                background: none;
+                border: none;
+                color: var(--gold);
+                font-family: "Sorts Mill Goudy", serif;
+                font-size: 1rem;
+                font-style: italic;
+                cursor: pointer;
+                padding: 0;
+                text-decoration: underline;
+                text-underline-offset: 3px;
+            }
+
+            .clear-btn:hover {
+                color: var(--gold-dim);
+            }
+            .clear-btn:focus-visible {
+                outline: 2px solid var(--focus-ring);
+                outline-offset: 2px;
+                border-radius: 2px;
+            }
+
+            /* ── Footer ──────────────────────────────────────────────── */
+            footer {
+                text-align: center;
+                font-size: 0.66rem;
+                letter-spacing: 0.05em;
+                color: var(--text-muted);
+                padding: var(--sp-6) var(--sp-4);
+                border-top: 1px solid var(--border);
+                margin-top: var(--sp-4);
+            }
+
+            /* ── Scrollbar ────────────────────────────────────────────── */
+            ::-webkit-scrollbar {
+                width: 5px;
+            }
+            ::-webkit-scrollbar-track {
+                background: var(--bg);
+            }
+            ::-webkit-scrollbar-thumb {
+                background: var(--border);
+                border-radius: 3px;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <p class="eyebrow">Blood on the Clocktower</p>
+            <h1>Trouble Brewing</h1>
+        </header>
+
+        <div class="sticky-search">
+            <div class="search-bar">
+                <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                >
+                    <circle
+                        cx="6.5"
+                        cy="6.5"
+                        r="5"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                    />
+                    <line
+                        x1="10.5"
+                        y1="10.5"
+                        x2="14"
+                        y2="14"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                    />
+                </svg>
+                <input
+                    type="search"
+                    id="search"
+                    placeholder="Search characters…"
+                    aria-label="Search characters"
+                    autocomplete="off"
+                />
+            </div>
+        </div>
+
+        <main id="app">
+            <p id="no-results" role="status" aria-live="polite">
+                No characters match.
+                <button id="clear-search" class="clear-btn">
+                    Clear search
+                </button>
+            </p>
+        </main>
+
+        <footer>
+            &copy; The Pandemonium Institute &middot; Fan reference only
+        </footer>
+
+        <script>
+            const CHARACTERS = [
+                {
+                    id: "washerwoman",
+                    name: "Washerwoman",
+                    type: "Townsfolk",
+                    ability:
+                        "You start knowing that 1 of 2 players is a particular Townsfolk.",
+                },
+                {
+                    id: "librarian",
+                    name: "Librarian",
+                    type: "Townsfolk",
+                    ability:
+                        "You start knowing that 1 of 2 players is a particular Outsider. (Or that zero are in play.)",
+                },
+                {
+                    id: "investigator",
+                    name: "Investigator",
+                    type: "Townsfolk",
+                    ability:
+                        "You start knowing that 1 of 2 players is a particular Minion.",
+                },
+                {
+                    id: "chef",
+                    name: "Chef",
+                    type: "Townsfolk",
+                    ability:
+                        "You start knowing how many pairs of evil players there are.",
+                },
+                {
+                    id: "empath",
+                    name: "Empath",
+                    type: "Townsfolk",
+                    ability:
+                        "Each night, you learn how many of your 2 alive neighbors are evil.",
+                },
+                {
+                    id: "fortuneteller",
+                    name: "Fortune Teller",
+                    type: "Townsfolk",
+                    ability:
+                        "Each night, choose 2 players: you learn if either is a Demon. There is a good player that registers as a Demon to you.",
+                },
+                {
+                    id: "undertaker",
+                    name: "Undertaker",
+                    type: "Townsfolk",
+                    ability:
+                        "Each night*, you learn which character died by execution today.",
+                },
+                {
+                    id: "monk",
+                    name: "Monk",
+                    type: "Townsfolk",
+                    ability:
+                        "Each night*, choose a player (not yourself): they are safe from the Demon tonight.",
+                },
+                {
+                    id: "ravenkeeper",
+                    name: "Ravenkeeper",
+                    type: "Townsfolk",
+                    ability:
+                        "If you die at night, you are woken to choose a player: you learn their character.",
+                },
+                {
+                    id: "virgin",
+                    name: "Virgin",
+                    type: "Townsfolk",
+                    ability:
+                        "The 1st time you are nominated, if the nominator is a Townsfolk, they are executed immediately.",
+                },
+                {
+                    id: "slayer",
+                    name: "Slayer",
+                    type: "Townsfolk",
+                    ability:
+                        "Once per game, during the day, publicly choose a player: if they are the Demon, they die.",
+                },
+                {
+                    id: "soldier",
+                    name: "Soldier",
+                    type: "Townsfolk",
+                    ability: "You are safe from the Demon.",
+                },
+                {
+                    id: "mayor",
+                    name: "Mayor",
+                    type: "Townsfolk",
+                    ability:
+                        "If only 3 players live & no execution occurs, your team wins. If you die at night, another player might die instead.",
+                },
+                {
+                    id: "butler",
+                    name: "Butler",
+                    type: "Outsider",
+                    ability:
+                        "Each night, choose a player (not yourself): tomorrow, you may only vote if they are voting too.",
+                },
+                {
+                    id: "drunk",
+                    name: "Drunk",
+                    type: "Outsider",
+                    ability:
+                        "You do not know you are the Drunk. You think you are a Townsfolk character, but your ability malfunctions.",
+                },
+                {
+                    id: "recluse",
+                    name: "Recluse",
+                    type: "Outsider",
+                    ability:
+                        "You might register as evil & as a Minion or Demon, even if dead.",
+                },
+                {
+                    id: "saint",
+                    name: "Saint",
+                    type: "Outsider",
+                    ability: "If you die by execution, your team loses.",
+                },
+                {
+                    id: "poisoner",
+                    name: "Poisoner",
+                    type: "Minion",
+                    ability:
+                        "Each night, choose a player: they are poisoned tonight and tomorrow day.",
+                },
+                {
+                    id: "spy",
+                    name: "Spy",
+                    type: "Minion",
+                    ability:
+                        "Each night, you see the Grimoire. You might register as good & as a Townsfolk or Outsider, even if dead.",
+                },
+                {
+                    id: "scarletwoman",
+                    name: "Scarlet Woman",
+                    type: "Minion",
+                    ability:
+                        "If there are 5 or more players alive & the Demon dies, you become the Demon. (Travellers don't count.)",
+                },
+                {
+                    id: "baron",
+                    name: "Baron",
+                    type: "Minion",
+                    ability:
+                        "There are extra Outsiders in play. [+2 Outsiders]",
+                },
+                {
+                    id: "imp",
+                    name: "Imp",
+                    type: "Demon",
+                    ability:
+                        "Each night*, choose a player: they die. If you kill yourself this way, a Minion becomes the Imp.",
+                },
+            ];
+
+            const TOKEN_BASE =
+                "https://raw.githubusercontent.com/bra1n/townsquare/main/src/assets/icons/";
+            const TYPE_ORDER = ["Townsfolk", "Outsider", "Minion", "Demon"];
+            const TYPE_LABELS = {
+                Townsfolk: "Townsfolk",
+                Outsider: "Outsiders",
+                Minion: "Minions",
+                Demon: "Demons",
+            };
+
+            // n1: wakes first night, other: wakes subsequent nights, reminders: physical tokens
+            const CHAR_DATA = {
+                washerwoman:  { n1: true,  other: false, reminders: ["Townsfolk", "Wrong"] },
+                librarian:    { n1: true,  other: false, reminders: ["Outsider", "Wrong"] },
+                investigator: { n1: true,  other: false, reminders: ["Minion", "Wrong"] },
+                chef:         { n1: true,  other: false, reminders: [] },
+                empath:       { n1: true,  other: true,  reminders: [] },
+                fortuneteller:{ n1: true,  other: true,  reminders: ["Wrong"] },
+                undertaker:   { n1: false, other: true,  reminders: [] },
+                monk:         { n1: false, other: true,  reminders: ["Protected"] },
+                ravenkeeper:  { n1: false, other: true,  reminders: [] },
+                virgin:       { n1: false, other: false, reminders: ["No ability"] },
+                slayer:       { n1: false, other: false, reminders: ["Slayer used"] },
+                soldier:      { n1: false, other: false, reminders: [] },
+                mayor:        { n1: false, other: false, reminders: [] },
+                butler:       { n1: true,  other: true,  reminders: ["Master"] },
+                drunk:        { n1: false, other: false, reminders: [] },
+                recluse:      { n1: false, other: false, reminders: [] },
+                saint:        { n1: false, other: false, reminders: [] },
+                poisoner:     { n1: true,  other: true,  reminders: ["Poisoned"] },
+                spy:          { n1: true,  other: true,  reminders: [] },
+                scarletwoman: { n1: true,  other: false, reminders: [] },
+                baron:        { n1: true,  other: false, reminders: [] },
+                imp:          { n1: true,  other: true,  reminders: ["Dead"] },
+            };
+
+            function makeTokenImg(char, w, h) {
+                const img = document.createElement("img");
+                img.src = `${TOKEN_BASE}${char.id}.png`;
+                img.alt = char.name;
+                img.width = w;
+                img.height = h;
+                img.loading = "lazy";
+                img.onerror = function () {
+                    this.style.display = "none";
+                    const fb = document.createElement("span");
+                    fb.className = "token-fallback";
+                    fb.setAttribute("aria-hidden", "true");
+                    fb.textContent = char.name[0];
+                    this.parentNode.appendChild(fb);
+                };
+                return img;
+            }
+
+            function buildRow(char) {
+                const row = document.createElement("article");
+                row.className = "char-row";
+                row.dataset.type = char.type;
+                row.dataset.search =
+                    `${char.name} ${char.ability}`.toLowerCase();
+                row.setAttribute("tabindex", "0");
+                row.setAttribute("role", "button");
+                row.setAttribute("aria-expanded", "false");
+
+                // Collapsed: small token
+                const tok = document.createElement("div");
+                tok.className = "token";
+                tok.appendChild(makeTokenImg(char, 38, 38));
+
+                // Collapsed: name + ability
+                const info = document.createElement("div");
+                info.className = "char-info";
+
+                const name = document.createElement("div");
+                name.className = "char-name";
+                name.textContent = char.name;
+
+                const ability = document.createElement("p");
+                ability.className = "char-ability";
+                ability.textContent = char.ability;
+
+                info.append(name, ability);
+
+                // Expanded: large token + night schedule + reminder tokens
+                const cd = CHAR_DATA[char.id] || { n1: false, other: false, reminders: [] };
+
+                const detail = document.createElement("div");
+                detail.className = "char-detail";
+
+                const detailOuter = document.createElement("div");
+                const detailInner = document.createElement("div");
+                detailInner.className = "char-detail-inner";
+
+                const detailTok = document.createElement("div");
+                detailTok.className = "char-detail-token";
+                detailTok.appendChild(makeTokenImg(char, 68, 68));
+
+                const meta = document.createElement("div");
+                meta.className = "char-detail-meta";
+
+                // Night wake schedule
+                const nightLabel = document.createElement("div");
+                nightLabel.className = "char-meta-label";
+                nightLabel.textContent = "Wakes";
+
+                const moonSvg = `<svg viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M8.5 6.5A4 4 0 1 1 3.5 1.5a3 3 0 1 0 5 5z"/></svg>`;
+
+                const nightPips = document.createElement("div");
+                nightPips.className = "night-pips";
+
+                const pip1 = document.createElement("div");
+                pip1.className = "night-pip" + (cd.n1 ? " active" : "");
+                pip1.innerHTML = moonSvg + "Night 1";
+
+                const pip2 = document.createElement("div");
+                pip2.className = "night-pip" + (cd.other ? " active" : "");
+                pip2.innerHTML = moonSvg + "Other nights";
+
+                nightPips.append(pip1, pip2);
+
+                // Reminder tokens
+                const remLabel = document.createElement("div");
+                remLabel.className = "char-meta-label";
+                remLabel.textContent = "Reminders";
+
+                const remContent = document.createElement("div");
+                if (cd.reminders.length) {
+                    remContent.className = "reminder-chips";
+                    cd.reminders.forEach(r => {
+                        const chip = document.createElement("span");
+                        chip.className = "reminder-chip";
+                        chip.textContent = r;
+                        remContent.appendChild(chip);
+                    });
+                } else {
+                    remContent.className = "char-no-reminders";
+                    remContent.textContent = "None";
+                }
+
+                meta.append(nightLabel, nightPips, remLabel, remContent);
+                detailInner.append(detailTok, meta);
+                detailOuter.appendChild(detailInner);
+                detail.appendChild(detailOuter);
+
+                row.append(tok, info, detail);
+
+                function toggle() {
+                    const expanded = row.classList.toggle("expanded");
+                    row.setAttribute("aria-expanded", expanded);
+                }
+
+                row.addEventListener("click", toggle);
+                row.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        toggle();
+                    }
+                });
+
+                return row;
+            }
+
+            function buildSection(type, chars) {
+                const headingId = `heading-${type.toLowerCase()}`;
+
+                const section = document.createElement("section");
+                section.className = "type-section";
+                section.dataset.type = type;
+                section.id = `type-${type.toLowerCase()}`;
+                section.setAttribute("aria-labelledby", headingId);
+
+                const divider = document.createElement("div");
+                divider.className = "section-divider";
+
+                const r1 = document.createElement("div");
+                r1.className = "section-rule";
+                const label = document.createElement("h2");
+                label.className = "section-name";
+                label.id = headingId;
+                label.textContent = TYPE_LABELS[type];
+                const tally = document.createElement("span");
+                tally.className = "section-tally";
+                tally.textContent = `(${chars.length})`;
+                const r2 = document.createElement("div");
+                r2.className = "section-rule";
+
+                divider.append(r1, label, tally, r2);
+
+                const list = document.createElement("div");
+                list.className = "char-list";
+                chars.forEach((c) => list.appendChild(buildRow(c)));
+
+                section.append(divider, list);
+                return section;
+            }
+
+            const app = document.getElementById("app");
+            const noResults = document.getElementById("no-results");
+            const groups = Object.fromEntries(TYPE_ORDER.map((t) => [t, []]));
+            CHARACTERS.forEach((c) => groups[c.type]?.push(c));
+
+            const frag = document.createDocumentFragment();
+            TYPE_ORDER.forEach((t) => {
+                if (groups[t].length)
+                    frag.appendChild(buildSection(t, groups[t]));
+            });
+            app.appendChild(frag);
+
+            document
+                .getElementById("search")
+                .addEventListener("input", function () {
+                    const q = this.value.trim().toLowerCase();
+                    let anyVisible = false;
+
+                    app.querySelectorAll(".char-row").forEach((row) => {
+                        const show = !q || row.dataset.search.includes(q);
+                        row.classList.toggle("hidden", !show);
+                        if (show) anyVisible = true;
+                    });
+
+                    app.querySelectorAll(".type-section").forEach((sec) => {
+                        sec.classList.toggle(
+                            "hidden",
+                            !sec.querySelector(".char-row:not(.hidden)"),
+                        );
+                    });
+
+                    noResults.style.display = anyVisible ? "none" : "block";
+                });
+
+            document
+                .getElementById("clear-search")
+                .addEventListener("click", () => {
+                    const s = document.getElementById("search");
+                    s.value = "";
+                    s.dispatchEvent(new Event("input"));
+                    s.focus();
+                });
+        </script>
+    </body>
+</html>
